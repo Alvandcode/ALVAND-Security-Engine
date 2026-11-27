@@ -15,6 +15,7 @@ Status honesty:
 from __future__ import annotations
 
 import concurrent.futures
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,24 @@ from .engines import hash_intel, ioc_intel, secrets
 from .engines.base import EngineResult
 from .reporting import ScanStatus
 from .scoring import score_evidence
+
+
+class CancelToken:
+    """Cooperative cancellation: set once from another thread or a UI,
+    checked by the pipeline between engines. A cancelled scan keeps the
+    evidence gathered so far and reports status CANCELLED (not "failed",
+    not "clean")."""
+
+    def __init__(self) -> None:
+        self._event = threading.Event()
+
+    def cancel(self) -> None:
+        self._event.set()
+
+    @property
+    def cancelled(self) -> bool:
+        return self._event.is_set()
+
 
 
 class _Context:
@@ -50,8 +69,13 @@ class Scanner:
     def __init__(self, config: Config | None = None) -> None:
         self.config = config or Config()
 
-    def scan(self, path: str | Path) -> dict[str, Any]:
-        """Scan one file and return the standard JSON report dict."""
+    def scan(self, path: str | Path, cancel: CancelToken | None = None) -> dict[str, Any]:
+        """Scan one file and return the standard JSON report dict.
+
+        Pass a :class:`CancelToken` (e.g. from a UI thread) to support
+        cooperative cancellation; partial evidence is preserved in the
+        report with status CANCELLED.
+        """
         started = time.time()
         target = Path(path)
         report = reporting.new_report(
@@ -140,6 +164,18 @@ class Scanner:
         try:
             selected = [e for e in _BUILTIN_ENGINES if e.applies_to(report["file"])]
             for engine in selected:
+                if cancel is not None and cancel.cancelled:
+                    reporting.add_warning(
+                        report, "scan cancelled by caller before engine " + engine.name
+                    )
+                    reporting.finish_report(
+                        report, status=ScanStatus.CANCELLED, started_at=started
+                    )
+                    self._score_and_save(
+                        report, all_evidence, incomplete, info["hasher"],
+                        self.config.db_path, ScanStatus.CANCELLED, started,
+                    )
+                    return report
                 result = self._run_engine(engine, target, report["file"], conn)
                 report["engines_used"].append(
                     {"name": result.engine, "status": result.status}
@@ -155,27 +191,53 @@ class Scanner:
                 elif result.status == "unavailable":
                     reporting.add_warning(
                         report, f"engine {result.engine} unavailable: {result.error}"
-                    )
+                )
         finally:
             if conn is not None:
                 conn.close()
 
         # --- scoring + classification ---------------------------------------
+        status = ScanStatus.SCAN_INCOMPLETE if incomplete else ScanStatus.COMPLETED
+        self._score_and_save(
+            report, all_evidence, incomplete, info["hasher"],
+            self.config.db_path, status, started,
+        )
+        return report
+
+    def _score_and_save(
+        self,
+        report: dict[str, Any],
+        all_evidence: list[dict[str, Any]],
+        incomplete: bool,
+        hasher: str,
+        db_path: str | None,
+        status: ScanStatus,
+        started: float,
+    ) -> None:
+        """Score evidence, finalize the report, then persist it into the local
+        scan history with a short-lived writable connection."""
         score = score_evidence(all_evidence)
         report["evidence"] = all_evidence
         report["risk_score"] = score.score
         report["classification"] = score.classification
         report["score_breakdown"] = score.breakdown
-        report["confidence"] = self._confidence(score, incomplete, info["hasher"])
+        report["confidence"] = self._confidence(score, incomplete, hasher)
         reporting.add_warning(
             report,
             "NO_KNOWN_MATCH does not mean the file is clean; "
             "unknown threats can exist without local indicators",
         )
-
-        status = ScanStatus.SCAN_INCOMPLETE if incomplete else ScanStatus.COMPLETED
         reporting.finish_report(report, status=status, started_at=started)
-        return report
+        if db_path:
+            from .db import connection as db_connection
+            from .db import store
+
+            try:
+                wconn = db_connection.open_database(db_path)
+                store.save_scan_report(wconn, report)
+                wconn.close()
+            except Exception as exc:  # noqa: BLE001 — history must never break a scan
+                reporting.add_warning(report, f"scan history not saved: {exc}")
 
     def _run_engine(self, engine, path: Path, file_info: dict, conn) -> EngineResult:
         """Run one engine with an isolation timeout; failures never crash the

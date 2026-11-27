@@ -68,10 +68,14 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 
 ## Phase 5 — Scanning Pipeline (full)
 
-- [ ] Engine selection per input type
-- [ ] Evidence normalization
-- [ ] Explainable risk scoring + confidence
-- [ ] Cancellation / timeouts / partial results
+- [x] Engine selection per input type (applies_to)
+- [x] Evidence normalization (Finding → evidence dict)
+- [x] Explainable risk scoring + confidence (score_breakdown)
+- [x] Per-engine timeout budget
+- [x] Engine failure → SCAN_INCOMPLETE (never silently clean)
+- [x] Cooperative cancellation (CancelToken) with partial evidence preserved
+- [x] Scan history persisted locally (never breaks a scan)
+- [x] Standard JSON reporting with honest statuses
 
 ## Phase 6 — Threat Intelligence Automation
 

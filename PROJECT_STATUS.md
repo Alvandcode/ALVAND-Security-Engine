@@ -5,8 +5,8 @@ Last updated: Phase 3 completion.
 ## Identity
 
 - **Project:** ALVAND Security Engine
-- **Version:** 0.4.0
-- **Phase:** 4 — Detection Engines (group 1 of 2 complete)
+- **Version:** 0.5.0
+- **Phase:** 5 — Scanning Pipeline (complete)
 - **License:** GPL-3.0
 - **Repository:** https://github.com/Alvandcode/ALVAND-Security-Engine (public)
 
@@ -49,7 +49,7 @@ Last updated: Phase 3 completion.
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 143 passed
+- `python -m pytest` — 149 passed
 
 ## Next step
 

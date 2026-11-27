@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.5.0] — Phase 5: Scanning Pipeline Completion
+
+### Added
+- Cooperative cancellation (`scanner.CancelToken`): a cancelled scan keeps
+  partial evidence and reports status CANCELLED — distinct from failed and
+  from clean.
+- Scan history: every finalized report (COMPLETED / SCAN_INCOMPLETE /
+  CANCELLED) is persisted into the local `scan_history` table through a
+  short-lived writable connection; a history failure only warns, never
+  breaks the scan.
+- Report finalization order fixed: status/timestamps set BEFORE the report
+  is saved (regression-tested).
+
 ## [0.4.0] — Phase 4 (group 1): Detection Engines
 
 ### Added
