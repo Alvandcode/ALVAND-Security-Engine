@@ -23,7 +23,8 @@ from .scanner import Scanner
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
-    report = Scanner(Config()).scan(args.path)
+    config = Config(db_path=args.db)
+    report = Scanner(config).scan(args.path)
     print(json.dumps(report, indent=2))
     return 0 if report["status"] == "COMPLETED" else 1
 
@@ -52,6 +53,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     scan = sub.add_parser("scan", help="scan one file and print the JSON report")
     scan.add_argument("path", help="file to scan")
+    scan.add_argument(
+        "--db", help="local intelligence database path (optional)", default=None
+    )
     scan.set_defaults(func=_cmd_scan)
 
     hsh = sub.add_parser("hash", help="print the SHA-256 of a file")

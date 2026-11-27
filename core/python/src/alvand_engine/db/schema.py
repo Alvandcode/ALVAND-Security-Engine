@@ -44,12 +44,16 @@ def apply_migrations(conn: Connection) -> list[int]:
             continue
         sql = path.read_text(encoding="utf-8")
         try:
-            conn.executescript(sql)
-            # executescript autocommits; stamp the version atomically after.
-            conn.execute(f"PRAGMA user_version = {version}")
-            conn.commit()
+            # Explicit BEGIN/COMMIT inside the script: executescript autocommits
+            # its own prologue, so transactionality must come from the script.
+            conn.executescript(
+                "BEGIN;\n" + sql + f"\nPRAGMA user_version = {version};\nCOMMIT;"
+            )
         except Exception:
-            conn.rollback()
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
             raise
         applied.append(version)
     return applied

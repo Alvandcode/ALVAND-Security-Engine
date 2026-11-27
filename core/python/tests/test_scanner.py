@@ -19,7 +19,7 @@ def test_report_shape_completed(text_file: Path):
     assert report["schema_version"] == 1
     assert report["status"] == "COMPLETED"
     assert report["classification"] == "NO_KNOWN_MATCH"
-    assert report["risk_score"] is None
+    assert report["risk_score"] == 0  # Phase 4: scoring always runs, 0 = no evidence
     assert report["file"]["sha256"] == hashlib.sha256(b"hello alvand\n").hexdigest()
     assert report["file"]["size"] == text_file.stat().st_size
     assert any("database" in w for w in report["warnings"])

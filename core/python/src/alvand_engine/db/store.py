@@ -91,16 +91,17 @@ def upsert_many(
     *,
     on_duplicate: DuplicatePolicy = "update",
 ) -> UpsertResult:
-    """Upsert a batch inside a single transaction. Atomic: any failure rolls
-    the whole batch back."""
+    """Upsert a batch inside one explicit transaction. Atomic: any failure
+    rolls the whole batch back."""
     result = UpsertResult()
+    conn.execute("BEGIN")
     try:
         for record in records:
             r = upsert_record(conn, record, on_duplicate=on_duplicate)
             result.added += r.added
             result.updated += r.updated
             result.skipped += r.skipped
-        conn.commit()
+        conn.execute("COMMIT")
     except Exception:
         conn.rollback()
         raise

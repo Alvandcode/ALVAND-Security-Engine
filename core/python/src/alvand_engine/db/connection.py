@@ -14,9 +14,15 @@ def open_database(path: str | Path, *, readonly: bool = False) -> Connection:
     Returns a connection with foreign keys enforced, WAL journaling for
     concurrent readers, and a sane busy timeout. Read-only connections skip
     migrations entirely.
+
+    ``check_same_thread`` is disabled deliberately: engines run sequentially
+    (one worker at a time), so the connection is never used concurrently.
     """
-    conn = connect(str(path), timeout=30.0)
+    conn = connect(str(path), timeout=30.0, check_same_thread=False)
     conn.row_factory = None
+    # Explicit transaction control: connections run in autocommit mode and
+    # multi-statement operations manage BEGIN/COMMIT/ROLLBACK themselves.
+    conn.isolation_level = None
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("PRAGMA journal_mode = WAL")

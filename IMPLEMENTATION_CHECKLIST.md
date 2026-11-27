@@ -50,14 +50,21 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 
 ## Phase 4 — Detection Engines
 
-- [ ] Hash intelligence
-- [ ] ClamAV
-- [ ] YARA
-- [ ] APK analyzer
-- [ ] Source-code analysis
-- [ ] Dependency vulnerabilities
-- [ ] Secret detection
-- [ ] URL / IOC
+- [x] Engine framework: uniform contract, isolation, honest status values
+- [x] Hash intelligence (local DB, exact matches, per-source provenance)
+- [x] IOC intelligence (URL/domain/IP extraction + local DB lookup)
+- [x] Secret detection (built-in high-precision patterns, always masked)
+- [x] Explainable scoring: no evidence stacking, capped group bonus,
+      score_breakdown in every report
+- [x] Engine failure/timeout → SCAN_INCOMPLETE (never silently clean)
+- [x] Unavailable engine → explicit warning + confidence capped
+- [~] ClamAV integration (external binary — terms review + install needed)
+- [~] YARA integration (external lib — terms review + install needed)
+- [~] APK analyzer (Androguard — install needed)
+- [~] Source-code analysis (Semgrep — install needed)
+- [~] Dependency vulnerabilities (OSV — network policy needed)
+- [~] Gitleaks integration (external binary — install needed)
+- [ ] URL/IOC online enrichment (offline-only for now, by design)
 
 ## Phase 5 — Scanning Pipeline (full)
 

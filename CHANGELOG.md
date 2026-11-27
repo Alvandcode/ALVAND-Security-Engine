@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.4.0] — Phase 4 (group 1): Detection Engines
+
+### Added
+- `alvand_engine.engines` framework: uniform engine contract with honest
+  status values (ok / unavailable / failed / timed_out); engine isolation —
+  a crash or timeout in one engine yields SCAN_INCOMPLETE with a warning,
+  never a silent clean result.
+- Hash intelligence engine: exact sha256/sha1/md5 lookup in the local
+  intelligence DB with per-source provenance in every finding.
+- IOC intelligence engine: extracts URLs/domains/IPv4 from readable content
+  (capped, lossy, never executed) and matches them against the local DB.
+- Secret detection engine: 5 high-precision credential patterns (AWS keys,
+  PEM private keys, GitHub/Google/Slack tokens); values are ALWAYS masked.
+- Explainable risk scoring (`scoring.py`): maximum-group-weight model —
+  repeated copies of one indicator never stack into independent evidence;
+  small capped bonus for independent groups; `score_breakdown` in every
+  report; score 0 + no evidence = NO_KNOWN_MATCH (never "clean").
+- Scanner: engine selection, per-engine timeout budget, confidence capped by
+  any degradation, `--db` CLI option, database version surfaced in reports.
+- Database connections switched to explicit transaction control (autocommit
+  mode + BEGIN/COMMIT) fixing a real bug where single `upsert_record` writes
+  stayed invisible to other connections until an unrelated commit.
+
 ## [0.3.0] — Phase 3: Secure Update System
 
 ### Added

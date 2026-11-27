@@ -35,5 +35,8 @@ class Config:
     limits: Limits = field(default_factory=Limits)
     #: Where the Rust core binary lives (auto-detected when empty).
     rust_core_path: str | None = None
-    #: Database version installed locally (wired in Phase 2).
+    #: Path to the local intelligence database (Phase 2 schema). When empty,
+    #: intelligence engines report "unavailable" honestly.
+    db_path: str | None = None
+    #: Database version override (auto-read from the DB when available).
     database_version: str | None = None

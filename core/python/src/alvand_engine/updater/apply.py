@@ -200,6 +200,7 @@ def apply_delta(
         warnings=list(extra_warnings or []),
     )
     try:
+        conn.execute("BEGIN")
         _apply_records(conn, delta, report)
         db_connection.set_meta(conn, "database_version", delta["to_version"])
         if not integrity_ok(conn):

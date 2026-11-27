@@ -5,8 +5,8 @@ Last updated: Phase 3 completion.
 ## Identity
 
 - **Project:** ALVAND Security Engine
-- **Version:** 0.3.0
-- **Phase:** 3 — Secure Update System (complete)
+- **Version:** 0.4.0
+- **Phase:** 4 — Detection Engines (group 1 of 2 complete)
 - **License:** GPL-3.0
 - **Repository:** https://github.com/Alvandcode/ALVAND-Security-Engine (public)
 
@@ -20,6 +20,7 @@ Last updated: Phase 3 completion.
 | CLI (`alvand scan/hash/version`) | exit codes: 0 ok, 1 failed, 2 usage | tested |
 | SQLite database (`db/`) | versioned migrations, provenance, record validation & normalization, duplicate policies (update/skip/reject), JSONL import/export (strict + batch), integrity checks, scan & update history | 44/44 `pytest` |
 | Secure update system (`updater/`) | delta schema + generation + validation, Ed25519 (RFC 8032, pure Python, RFC-vector-pinned) manifests, signature verification with pinned key, hash binding, version-chain checks (missing delta / replay / rollback rejected), atomic apply with integrity check + full rollback, dev-mode unsigned only with explicit warning, update history | 48/48 `pytest` |
+| Detection engines, group 1 (`engines/`) | hash intelligence (exact sha256/sha1/md5 lookup), IOC intel (URL/domain/IP in content), secret detection (masked, 5 high-precision patterns), explainable scoring with no-evidence-stacking, engine isolation (fail/timeout → SCAN_INCOMPLETE), unavailable engines reported honestly | tests see below |
 
 ## In progress
 
@@ -27,9 +28,9 @@ Last updated: Phase 3 completion.
 
 ## Pending (explicitly NOT implemented)
 
-- Detection engines: hash intelligence, ClamAV, YARA, APK, source, dependency,
-  secrets, URL/IOC (Phase 4)
-- Risk scoring (currently only classification bands implemented + tested)
+- Detection engines, group 2: ClamAV, YARA, APK (Androguard), source analysis
+  (Semgrep), dependency vulnerabilities (OSV), Gitleaks integration — each
+  needs its external dependency reviewed and installed first
 - Threat-intelligence collectors + automated delta publishing (Phase 6)
 - Download/transport of update packages over HTTP (Phase 6; current module
   consumes local package paths only)
@@ -48,10 +49,10 @@ Last updated: Phase 3 completion.
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 124 passed (32 core + 44 database + 48 update system)
+- `python -m pytest` — 143 passed
 
 ## Next step
 
-Phase 4: detection engines in groups — hash intelligence first (connect the
-local `intel_records` store into the scan pipeline), then the remaining
-engines with real integrations, tests and failure handling per engine.
+Phase 4 group 2: install and integrate external engines one by one
+(ClamAV, YARA, APK/Androguard, Semgrep, OSV, Gitleaks) — each only after its
+license/terms check, with unavailable-state handling and tests.
