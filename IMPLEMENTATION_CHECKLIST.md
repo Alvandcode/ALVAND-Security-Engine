@@ -21,13 +21,15 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 
 ## Phase 2 — Database Foundation
 
-- [ ] SQLite versioned schema
-- [ ] Migrations
-- [ ] JSONL import/export
-- [ ] Provenance storage
-- [ ] Record validation
-- [ ] Duplicate detection
-- [ ] Integrity checks
+- [x] SQLite versioned schema (migration 0001, `PRAGMA user_version`)
+- [x] Transactional migrations, idempotent on reopen
+- [x] JSONL import/export (strict all-or-nothing + batch mode with reasons)
+- [x] Provenance storage (source, source_ref, timestamps, license, confidence)
+- [x] Record validation & normalization (hashes, domains, IPs, URLs)
+- [x] Duplicate detection with update/skip/reject policies
+- [x] Integrity checks (`integrity_check`, `foreign_key_check`)
+- [x] Scan history + update history tables wired
+- [x] 44 database tests passing
 
 ## Phase 3 — Secure Update System
 

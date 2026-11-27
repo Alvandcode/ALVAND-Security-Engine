@@ -1,15 +1,14 @@
 # PROJECT STATUS
 
-Last updated: Phase 1 completion.
+Last updated: Phase 2 completion.
 
 ## Identity
 
 - **Project:** ALVAND Security Engine
-- **Version:** 0.1.0
-- **Phase:** 1 — Core Foundation (in progress → near complete)
+- **Version:** 0.2.0
+- **Phase:** 2 — Database Foundation (complete)
 - **License:** GPL-3.0
-- **Repositories:** this repo (engine). ALVAND-Threat-Database,
-  ALVAND-Antivirus, Idol-Store-Security do not exist yet on GitHub.
+- **Repository:** https://github.com/Alvandcode/ALVAND-Security-Engine (public)
 
 ## Completed modules
 
@@ -17,8 +16,9 @@ Last updated: Phase 1 completion.
 |---|---|---|
 | Rust core (`core/rust`) | SHA-256 (streamed), file-type by magic bytes, input validation | 14/14 `cargo test` |
 | Rust JSON CLI (`alvand-core inspect`) | stable interface used by Python | via Python tests |
-| Python package (`core/python`) | scanner pipeline skeleton, standard report schema v1, rust bridge with honest fallback | 32/32 `pytest` |
+| Python scanner pipeline | standard report schema v1, rust bridge with honest fallback | 32/32 `pytest` |
 | CLI (`alvand scan/hash/version`) | exit codes: 0 ok, 1 failed, 2 usage | tested |
+| SQLite database (`db/`) | versioned migrations, provenance, record validation & normalization, duplicate policies (update/skip/reject), JSONL import/export (strict + batch), integrity checks, scan & update history | 44/44 `pytest` |
 
 ## In progress
 
@@ -26,7 +26,6 @@ Last updated: Phase 1 completion.
 
 ## Pending (explicitly NOT implemented)
 
-- Threat-intelligence database + SQLite storage (Phase 2)
 - Delta update system, Ed25519 manifest signing (Phase 3)
 - Detection engines: hash intelligence, ClamAV, YARA, APK, source, dependency,
   secrets, URL/IOC (Phase 4)
@@ -41,13 +40,16 @@ Last updated: Phase 1 completion.
   the fallback is recorded in the report (`hasher` field + warning).
 - No network access is performed by the engine at this stage.
 - Scanned files are never executed.
+- The local database stores intelligence records only; no collectors run yet
+  and the database ships empty.
 
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 32 passed
+- `python -m pytest` — 76 passed (32 core + 44 database)
 
 ## Next step
 
-Phase 2: SQLite schema, migrations, JSONL import/export, provenance,
-validation, duplicate detection (repository: ALVAND-Security-Engine `database/`).
+Phase 3: secure update system — delta schema/generation/validation,
+transactional apply with rollback, Ed25519 manifest signing and public-key
+verification, update history wiring (uses `store.record_update`).

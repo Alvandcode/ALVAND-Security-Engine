@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.2.0] — Phase 2: Database Foundation
+
+### Added
+- SQLite intelligence database (`alvand_engine.db`):
+  - Versioned, transactional migrations (tracked via `PRAGMA user_version`).
+  - `intel_records` with full provenance (source, source_ref, timestamps,
+    license nullable-unreviewed, confidence, JSON metadata).
+  - Strict record validation + normalization for sha256/sha1/md5/url/domain/
+    ipv4/ipv6 before anything reaches the database.
+  - Duplicate handling policies: update (newest wins), skip, reject.
+  - JSONL import (strict all-or-nothing or batch with per-line rejection
+    reasons) and export.
+  - `scan_history` and `update_history` tables.
+  - Integrity helpers: `integrity_ok`, `foreign_keys_ok`.
+- `database/SCHEMA.md` design document.
+
+### Notes
+- Duplicate identity is `(record_type, value, source)`: repeated copies of
+  the same indicator can never count as independent evidence in scoring.
+
 ## [0.1.0] — Phase 1: Core Foundation
 
 ### Added
