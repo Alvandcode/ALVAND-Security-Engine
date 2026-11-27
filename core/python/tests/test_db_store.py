@@ -33,14 +33,14 @@ def rec(**overrides) -> Record:
 
 
 def test_migrations_applied_and_versioned(db):
-    assert connection.schema_version(db) == 1
+    assert connection.schema_version(db) == 2
 
 
 def test_reopening_is_idempotent(tmp_path: Path):
     path = tmp_path / "again.sqlite"
     c1 = connection.open_database(path)
     c2 = connection.open_database(path)
-    assert connection.schema_version(c1) == connection.schema_version(c2) == 1
+    assert connection.schema_version(c1) == connection.schema_version(c2) == 2
     c1.close()
     c2.close()
 

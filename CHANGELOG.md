@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.3.0] — Phase 3: Secure Update System
+
+### Added
+- `alvand_engine.updater`:
+  - Delta package schema (add/update/remove), versioned, canonical JSON.
+  - Strict delta validation incl. version format and monotonic versions.
+  - Delta generation from a base record set (add vs update split).
+  - Pure-Python Ed25519 (RFC 8032), pinned by the published RFC test vector.
+  - Signed manifests with canonical serialization; file SHA-256 + size bound.
+  - `apply_signed_package` / `apply_chain`: full verification pipeline,
+    version-chain checks, atomic apply with integrity check, complete
+    rollback on failure, update-history recording.
+  - Production fail-closed: unsigned packages never accepted; dev mode
+    records an explicit warning.
+- Migration 0002: `meta` table storing the installed database version.
+- `docs/UPDATE-SYSTEM.md`: protocol, key management, rotation, recovery.
+
+### Security notes
+- Missing delta, replay and rollback (downgrade) attempts are detected and
+  rejected before any write.
+- Manifests signed by non-pinned keys are rejected even if valid.
+
 ## [0.2.0] — Phase 2: Database Foundation
 
 ### Added

@@ -41,3 +41,18 @@ def integrity_ok(conn: Connection) -> bool:
 def foreign_keys_ok(conn: Connection) -> bool:
     """Run the foreign-key consistency check."""
     return conn.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def get_meta(conn: Connection, key: str) -> str | None:
+    """Read one key from the meta table (None when absent)."""
+    row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def set_meta(conn: Connection, key: str, value: str) -> None:
+    """Write one key to the meta table (caller commits)."""
+    conn.execute(
+        "INSERT INTO meta (key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )

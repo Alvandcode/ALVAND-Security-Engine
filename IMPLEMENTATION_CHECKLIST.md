@@ -33,11 +33,20 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 
 ## Phase 3 — Secure Update System
 
-- [ ] Delta schema + generation
-- [ ] Delta validation + transactional apply
-- [ ] Rollback + update history
-- [ ] Ed25519 signing + verification
-- [ ] Unsigned production update rejection
+- [x] Delta schema + generation (versioned, canonical JSON)
+- [x] Delta validation (schema + every record, fail-loud reasons)
+- [x] Ed25519 (RFC 8032, pure Python, RFC test vector pinned)
+- [x] Manifest build + canonical serialization + signing
+- [x] Signature verification with pinned public key (unpinned keys rejected)
+- [x] File hash binding inside manifest
+- [x] Transactional apply with integrity check
+- [x] Rollback on any failure (records + version stamp + history atomic)
+- [x] Missing-delta / out-of-order chain detection
+- [x] Replay + rollback (version downgrade) rejection
+- [x] Unsigned package rejection in production (fail closed)
+- [x] Update history recorded
+- [x] 48 update-system tests passing
+- [ ] Release workflow publishing signed packages (Phase 6 collector work)
 
 ## Phase 4 — Detection Engines
 
