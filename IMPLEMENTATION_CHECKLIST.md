@@ -59,8 +59,8 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 - [x] Engine failure/timeout → SCAN_INCOMPLETE (never silently clean)
 - [x] Unavailable engine → explicit warning + confidence capped
 - [~] ClamAV integration (external binary — terms review + install needed)
-- [~] YARA integration (external lib — terms review + install needed)
-- [~] APK analyzer (Androguard — install needed)
+- [x] YARA engine (yara-python; malformed rules skipped+warned; meta-driven weights)
+- [x] APK analyzer (Androguard; dangerous permission COMBOS only; real fixtures)
 - [~] Source-code analysis (Semgrep — install needed)
 - [~] Dependency vulnerabilities (OSV — network policy needed)
 - [~] Gitleaks integration (external binary — install needed)

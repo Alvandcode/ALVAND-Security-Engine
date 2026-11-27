@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.6.0] — Phase 4 (group 2): YARA & APK Engines
+
+### Added
+- YARA engine: rules directory (validated per file — malformed rules are
+  skipped and surfaced as warnings, never breaking the pipeline), meta-driven
+  confidence/weight, 60s scan timeout.
+- APK engine (Androguard): manifest facts recorded as weight-0 evidence
+  (package, version, SDKs, permissions, components, native libraries,
+  embedded DEX URLs); findings ONLY for dangerous permission combinations —
+  a single ordinary permission is never evidence of malware.
+- `EngineResult.notes` surfaced as report warnings.
+- Optional extras: `pip install alvand-engine[engines]`.
+- Real, harmless APK fixtures (Androguard's own test apps) for tests.
+- `docs/ENGINES.md`: engine status matrix + dependency license inventory.
+
 ## [0.5.0] — Phase 5: Scanning Pipeline Completion
 
 ### Added

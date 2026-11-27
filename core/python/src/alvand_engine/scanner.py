@@ -24,7 +24,9 @@ from .config import Config
 from .errors import FileNotFoundError_, InputRejected, RustCoreError
 from . import reporting, rust_bridge
 from .engines import hash_intel, ioc_intel, secrets
+from .engines.apk_engine import ApkEngine
 from .engines.base import EngineResult
+from .engines.yara_engine import YaraEngine
 from .reporting import ScanStatus
 from .scoring import score_evidence
 
@@ -60,7 +62,13 @@ class _Context:
 
 
 #: The engines actually wired into the pipeline. Nothing here is a stub.
-_BUILTIN_ENGINES = (hash_intel.HashIntelEngine(), ioc_intel.IocIntelEngine(), secrets.SecretsEngine())
+_BUILTIN_ENGINES = (
+    hash_intel.HashIntelEngine(),
+    ioc_intel.IocIntelEngine(),
+    secrets.SecretsEngine(),
+    YaraEngine(),
+    ApkEngine(),
+)
 
 
 class Scanner:
@@ -180,6 +188,8 @@ class Scanner:
                 report["engines_used"].append(
                     {"name": result.engine, "status": result.status}
                 )
+                for note in result.notes:
+                    reporting.add_warning(report, f"{result.engine}: {note}")
                 if result.status == "ok":
                     all_evidence.extend(f.to_evidence() for f in result.findings)
                 elif result.status in ("failed", "timed_out"):

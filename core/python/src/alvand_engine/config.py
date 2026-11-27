@@ -40,3 +40,6 @@ class Config:
     db_path: str | None = None
     #: Database version override (auto-read from the DB when available).
     database_version: str | None = None
+    #: Directory of YARA rule files (.yar/.yara). None = YARA engine
+    #: unavailable (reported honestly).
+    yara_rules_dir: str | None = None

@@ -48,6 +48,8 @@ class EngineResult:
     findings: list[Finding] = field(default_factory=list)
     error: str | None = None
     duration_ms: int = 0
+    #: Non-fatal notes (e.g. skipped malformed rules) surfaced as warnings.
+    notes: list[str] = field(default_factory=list)
 
 
 class ScanContext(Protocol):

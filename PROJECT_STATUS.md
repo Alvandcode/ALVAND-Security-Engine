@@ -21,6 +21,9 @@ Last updated: Phase 3 completion.
 | SQLite database (`db/`) | versioned migrations, provenance, record validation & normalization, duplicate policies (update/skip/reject), JSONL import/export (strict + batch), integrity checks, scan & update history | 44/44 `pytest` |
 | Secure update system (`updater/`) | delta schema + generation + validation, Ed25519 (RFC 8032, pure Python, RFC-vector-pinned) manifests, signature verification with pinned key, hash binding, version-chain checks (missing delta / replay / rollback rejected), atomic apply with integrity check + full rollback, dev-mode unsigned only with explicit warning, update history | 48/48 `pytest` |
 | Detection engines, group 1 (`engines/`) | hash intelligence (exact sha256/sha1/md5 lookup), IOC intel (URL/domain/IP in content), secret detection (masked, 5 high-precision patterns), explainable scoring with no-evidence-stacking, engine isolation (fail/timeout → SCAN_INCOMPLETE), unavailable engines reported honestly | tests see below |
+| YARA engine | rule dir loading, per-file validation (malformed skipped + warned), meta-driven confidence/weight, 60s timeout | 5/5 `pytest` |
+| APK engine (Androguard) | manifest facts (package/version/SDKs/permissions/components/native libs/DEX URLs) as weight-0 evidence, dangerous permission-combo findings only, corrupt APK = failed not clean, real APK fixtures | 6/6 `pytest` |
+| Pipeline completion (Phase 5) | cooperative cancellation (CancelToken, partial evidence preserved, status CANCELLED), scan history persisted to local DB (never breaks a scan), report finalized before save | 6/6 `pytest` |
 
 ## In progress
 
@@ -28,13 +31,13 @@ Last updated: Phase 3 completion.
 
 ## Pending (explicitly NOT implemented)
 
-- Detection engines, group 2: ClamAV, YARA, APK (Androguard), source analysis
-  (Semgrep), dependency vulnerabilities (OSV), Gitleaks integration — each
-  needs its external dependency reviewed and installed first
+- Detection engines remaining: ClamAV, Semgrep source analysis, OSV
+  dependency scanning, Gitleaks, online IOC enrichment
 - Threat-intelligence collectors + automated delta publishing (Phase 6)
 - Download/transport of update packages over HTTP (Phase 6; current module
   consumes local package paths only)
-- Idol Store adapter (Phase 7), Windows antivirus (Phase 8)
+- Idol Store app wiring (Kotlin side) — adapter repo published and ready
+- Windows antivirus (Phase 8)
 
 ## Known limitations / security notes
 
@@ -49,7 +52,7 @@ Last updated: Phase 3 completion.
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 149 passed
+- `python -m pytest` — 160 passed
 
 ## Next step
 
