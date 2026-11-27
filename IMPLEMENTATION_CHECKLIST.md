@@ -79,8 +79,12 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 
 ## Phase 6 — Threat Intelligence Automation
 
-- [ ] Collectors (terms reviewed first)
-- [ ] Delta generation + signed releases
+- [x] Source terms reviewed & documented (docs/INTEL-SOURCES.md, 2026-11-27)
+- [x] Feodo Tracker collector (CC0) — live-tested
+- [x] MalwareBazaar/URLhaus/ThreatFox collectors (terms-restricted, local-only)
+- [x] Provenance + license stored per record; dedup on rerun
+- [ ] Scheduled collection (GitHub Actions)
+- [ ] Delta generation + Ed25519-signed release publishing
 
 ## Phase 7 — Idol Store Integration
 

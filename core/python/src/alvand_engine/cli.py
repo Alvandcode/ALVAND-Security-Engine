@@ -44,6 +44,31 @@ def _cmd_version(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_collect(args: argparse.Namespace) -> int:
+    from alvand_engine.intel import base as intel_base
+    from alvand_engine.intel import feodo, malwarebazaar, threatfox, urlhaus
+
+    sources = {
+        "feodo-tracker": feodo,
+        "malwarebazaar": malwarebazaar,
+        "urlhaus": urlhaus,
+        "threatfox": threatfox,
+    }
+    if not args.db:
+        print("error: --db is required for collect", file=sys.stderr)
+        return 2
+    module = sources.get(args.source)
+    if module is None:
+        print(f"error: unknown source {args.source!r}; "
+              f"known: {sorted(sources)}", file=sys.stderr)
+        return 2
+    from alvand_engine.intel.base import run_collector
+
+    report = run_collector(module, args.db)
+    print(json.dumps(report.to_dict(), indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="alvand",
@@ -64,6 +89,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     ver = sub.add_parser("version", help="print engine version")
     ver.set_defaults(func=_cmd_version)
+
+    col = sub.add_parser(
+        "collect", help="run a threat-intelligence collector into the local DB"
+    )
+    col.add_argument(
+        "--source", required=True,
+        help="feodo-tracker | malwarebazaar | urlhaus | threatfox",
+    )
+    col.add_argument("--db", default=None, help="local intelligence database")
+    col.set_defaults(func=_cmd_collect)
     return parser
 
 

@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.7.0] — Phase 6: Threat-Intel Collectors
+
+### Added
+- `alvand_engine.intel`: collector framework with honest run reports
+  (fetched/accepted/rejected/duplicates), feed timestamp normalization.
+- Feodo Tracker collector (CC0, no key) — live-tested end to end: real C2
+  IPs collected, then a file containing one scored SUSPICIOUS (60).
+- MalwareBazaar / URLhaus / ThreatFox collectors — implemented but
+  terms-restricted: `allow_publish=False`, `license=None` (verified terms:
+  not-for-profit fair-use; commercial may need Spamhaus subscription).
+  Local storage only until redistribution terms are confirmed.
+- `alvand collect --source <name> --db <path>` CLI.
+- `docs/INTEL-SOURCES.md`: verified license/terms review per source with
+  dates and references; documented confidence defaults.
+
 ## [0.6.0] — Phase 4 (group 2): YARA & APK Engines
 
 ### Added

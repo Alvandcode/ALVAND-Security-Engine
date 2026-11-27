@@ -23,6 +23,7 @@ Last updated: Phase 3 completion.
 | Detection engines, group 1 (`engines/`) | hash intelligence (exact sha256/sha1/md5 lookup), IOC intel (URL/domain/IP in content), secret detection (masked, 5 high-precision patterns), explainable scoring with no-evidence-stacking, engine isolation (fail/timeout → SCAN_INCOMPLETE), unavailable engines reported honestly | tests see below |
 | YARA engine | rule dir loading, per-file validation (malformed skipped + warned), meta-driven confidence/weight, 60s timeout | 5/5 `pytest` |
 | APK engine (Androguard) | manifest facts (package/version/SDKs/permissions/components/native libs/DEX URLs) as weight-0 evidence, dangerous permission-combo findings only, corrupt APK = failed not clean, real APK fixtures | 6/6 `pytest` |
+| Threat-intel collectors (Phase 6) | Feodo Tracker (CC0, live-tested: real C2 IPs collected → scan → SUSPICIOUS finding end-to-end), MalwareBazaar/URLhaus/ThreatFox (terms-restricted: local-only, allow_publish=False, license=None until terms permit), feed timestamp normalization, dedup on rerun | 6/6 `pytest` + real-network run |
 | Pipeline completion (Phase 5) | cooperative cancellation (CancelToken, partial evidence preserved, status CANCELLED), scan history persisted to local DB (never breaks a scan), report finalized before save | 6/6 `pytest` |
 
 ## In progress
@@ -33,9 +34,9 @@ Last updated: Phase 3 completion.
 
 - Detection engines remaining: ClamAV, Semgrep source analysis, OSV
   dependency scanning, Gitleaks, online IOC enrichment
-- Threat-intelligence collectors + automated delta publishing (Phase 6)
-- Download/transport of update packages over HTTP (Phase 6; current module
-  consumes local package paths only)
+- Scheduled/automated collection + signed delta publishing (Phase 6 CI part)
+- abuse.ch trio redistribution (blocked on terms — allow_publish=False)
+- CISA KEV collector (needs `vulnerability` record type migration)
 - Idol Store app wiring (Kotlin side) — adapter repo published and ready
 - Windows antivirus (Phase 8)
 
@@ -52,7 +53,7 @@ Last updated: Phase 3 completion.
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 160 passed
+- `python -m pytest` — 166 passed
 
 ## Next step
 
