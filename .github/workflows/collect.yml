@@ -1,0 +1,57 @@
+name: Database collection & signed publishing (Feodo, CC0)
+
+# Phase 6: scheduled collection + delta generation + Ed25519-signed publishing.
+# ONLY the Feodo Tracker source runs here: it is CC0 (redistribution allowed).
+# MalwareBazaar/URLhaus/ThreatFox are terms-restricted (allow_publish=False)
+# and must NEVER be published until their terms permit it.
+
+on:
+  schedule:
+    - cron: "0 6,18 * * *" # every 12 hours (Feodo blocklist cadence)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned)
+      - name: Set up Python
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4 (pinned)
+        with:
+          python-version: "3.12"
+
+      - name: Install engine
+        run: pip install -e core/python
+
+      - name: Check signing secret
+        env:
+          HAS_KEY: ${{ secrets.ALVAND_SIGNING_KEY }}
+        run: |
+          if [ -z "$HAS_KEY" ]; then
+            echo "ALVAND_SIGNING_KEY secret is not configured."
+            echo "Generate a keypair (see docs/UPDATE-SYSTEM.md), add the private"
+            echo "key hex to repo Secrets, and pin the public key (database/PINNED-KEY.txt)."
+            echo "Skipping this run WITHOUT publishing anything (fail closed)."
+            exit 0
+          fi
+
+      - name: Collect Feodo + publish signed delta
+        env:
+          ALVAND_SIGNING_KEY: ${{ secrets.ALVAND_SIGNING_KEY }}
+        run: python scripts/publish_feodo_delta.py
+
+      - name: Commit and push updated database
+        run: |
+          git config user.name "alvand-ci"
+          git config user.email "noreply@github.com"
+          git add database deltas
+          if git diff --cached --quiet; then
+            echo "No database changes."
+          else
+            git commit -m "chore: Feodo feed update [skip ci]"
+            git push
+          fi

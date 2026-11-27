@@ -83,8 +83,10 @@ Labels: `[x]` Completed · `[~]` In Progress · `[ ]` Not Started · `[!]` Block
 - [x] Feodo Tracker collector (CC0) — live-tested
 - [x] MalwareBazaar/URLhaus/ThreatFox collectors (terms-restricted, local-only)
 - [x] Provenance + license stored per record; dedup on rerun
-- [ ] Scheduled collection (GitHub Actions)
-- [ ] Delta generation + Ed25519-signed release publishing
+- [x] Scheduled collection (GitHub Actions, 12h + manual dispatch)
+- [x] Delta generation + Ed25519-signed publishing (fail-closed, secret-gated)
+- [x] Snapshot bootstrap for fresh clients (install_snapshot, tested adversarially)
+- [ ] Owner adds ALVAND_SIGNING_KEY secret
 
 ## Phase 7 — Idol Store Integration
 

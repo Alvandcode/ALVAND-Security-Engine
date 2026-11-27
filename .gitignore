@@ -8,3 +8,5 @@ dist/
 build/
 .venv/
 idol-store-security/
+signing-key.private.txt
+.env

@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 Format based on Keep a Changelog; versions follow Semantic Versioning.
 
+## [0.8.0] — Phase 6 CI: Signed Publishing Automation
+
+### Added
+- `scripts/publish_feodo_delta.py`: idempotent CI publisher — collect Feodo
+  (CC0) → diff vs committed snapshot → signed delta package; no changes →
+  no publish; initial run publishes the signed snapshot (once).
+- `install_snapshot`: fresh-client bootstrap from a signed JSONL snapshot
+  with the same verification pipeline (signature, hash, strict records,
+  atomic apply, history) — adversarially tested.
+- GitHub Actions: `ci.yml` (Rust+Python tests) and `collect.yml` (12h
+  schedule + manual dispatch, fail-closed without the signing secret,
+  actions pinned to commit SHAs).
+- `database/README.md`: published layout, trust model, bootstrap steps.
+
+### Security
+- The publish workflow NEVER publishes unsigned packages: missing
+  ALVAND_SIGNING_KEY secret = clean skip, never unsigned publish.
+- Full chain verified locally end-to-end: snapshot → delta → client apply
+  → version 1.0.1; tamper/unpinned-key/unsigned all rejected.
+
 ## [0.7.0] — Phase 6: Threat-Intel Collectors
 
 ### Added

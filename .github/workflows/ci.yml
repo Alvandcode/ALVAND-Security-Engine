@@ -1,0 +1,34 @@
+name: CI (Rust + Python tests)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (pinned)
+      - name: Set up Python
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4 (pinned)
+        with:
+          python-version: "3.12"
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Rust tests
+        run: cargo test
+        working-directory: core/rust
+      - name: Install Python package
+        run: pip install -e "core/python[dev]"
+      - name: Python tests
+        run: python -m pytest -q
+        working-directory: core/python
+        env:
+          # Skip optional-engine network/pip extras in CI; engines report
+          # "unavailable" honestly when missing.
+          ALVAND_CORE_PATH: ""

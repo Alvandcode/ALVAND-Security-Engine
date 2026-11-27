@@ -7,5 +7,5 @@ It never executes scanned files and never claims a file is safe: a scan with
 no known indicators is reported as ``NO_KNOWN_MATCH``.
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 __all__ = ["__version__"]

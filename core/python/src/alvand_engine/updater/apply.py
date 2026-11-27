@@ -55,6 +55,7 @@ class ApplyReport:
     added: int = 0
     updated: int = 0
     removed: int = 0
+    skipped: int = 0
     warnings: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -229,6 +230,88 @@ def _record_history(
             json.dumps(details or {"warnings": report.warnings}, sort_keys=True),
         ),
     )
+
+
+def install_snapshot(
+    conn: Connection,
+    snapshot_path: str | Path,
+    trusted_public_key_hex: str,
+    *,
+    production: bool = True,
+) -> ApplyReport:
+    """Bootstrap a fresh client from a signed JSONL snapshot (initial
+    installation only — normal updates are always deltas).
+
+    Same verification pipeline as packages: manifest signature against the
+    pinned key, file hash binding, strict record validation, atomic apply,
+    update-history row.
+    """
+    snapshot_path = Path(snapshot_path)
+    manifest_path = snapshot_path.with_suffix(
+        snapshot_path.suffix + ".manifest.json"
+    )
+    if not manifest_path.exists():
+        raise ManifestError(f"manifest file missing: {manifest_path.name}")
+    signed = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if production and "signature" not in signed:
+        raise ManifestError("production clients reject unsigned packages")
+    if "signature" in signed:
+        content = manifest_mod.verify_manifest(signed, trusted_public_key_hex)
+    else:
+        content = {k: v for k, v in signed.items() if k != "signature"}
+        if not isinstance(content.get("files"), list):
+            raise ManifestError("unsigned dev snapshot must list files")
+
+    entry = next(
+        (f for f in content["files"] if f["path"] == snapshot_path.name), None
+    )
+    if entry is None:
+        raise ManifestError(f"manifest does not cover: {snapshot_path.name}")
+    sha, size = manifest_mod.hash_file(snapshot_path)
+    if sha != entry["sha256"] or size != entry["size_bytes"]:
+        raise ManifestError("snapshot hash mismatch (tampered or corrupted)")
+
+    from ..db import jsonl as jsonl_mod
+    from ..db.timefmt import iso_utc
+
+    to_version = content["database_version"]
+    report = ApplyReport(from_version=None, to_version=to_version)
+    try:
+        conn.execute("BEGIN")
+        for record in jsonl_mod.iter_jsonl(snapshot_path):
+            validated = validate_record(record)
+            cur = conn.execute(
+                "SELECT 1 FROM intel_records WHERE record_type=? AND value=? AND source=?",
+                (validated.record_type, validated.value, validated.source),
+            ).fetchone()
+            if cur:
+                report.skipped += 1
+                continue
+            conn.execute(
+                """
+                INSERT INTO intel_records
+                    (id, record_type, value, source, source_ref, first_seen,
+                     last_seen, collected_at, license, confidence, metadata)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    validated.id, validated.record_type, validated.value,
+                    validated.source, validated.source_ref, validated.first_seen,
+                    validated.last_seen, validated.collected_at,
+                    validated.license, validated.confidence,
+                    json.dumps(validated.metadata, sort_keys=True, separators=(",", ":")),
+                ),
+            )
+            report.added += 1
+        db_connection.set_meta(conn, "database_version", to_version)
+        if not integrity_ok(conn):
+            raise UpdateError("integrity check failed after snapshot install")
+        _record_history(conn, report, status="applied")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return report
 
 
 def apply_signed_package(

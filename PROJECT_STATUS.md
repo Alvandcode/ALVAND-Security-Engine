@@ -53,7 +53,7 @@ Last updated: Phase 3 completion.
 ## Last successful tests
 
 - `cargo test` — 14 passed
-- `python -m pytest` — 166 passed
+- `python -m pytest` — 171 passed
 
 ## Next step
 
