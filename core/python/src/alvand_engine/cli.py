@@ -1,0 +1,73 @@
+"""Command line interface: ``alvand`` / ``python -m alvand_engine``.
+
+Usage:
+
+    alvand scan <file>        scan one file, print the standard JSON report
+    alvand hash <file>        print the SHA-256 of one file
+    alvand version            print the engine version
+
+Exit codes: 0 = scan completed, 1 = scan failed, 2 = usage error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import __version__
+from .config import Config
+from .errors import AlvandError
+from .rust_bridge import inspect_file
+from .scanner import Scanner
+
+
+def _cmd_scan(args: argparse.Namespace) -> int:
+    report = Scanner(Config()).scan(args.path)
+    print(json.dumps(report, indent=2))
+    return 0 if report["status"] == "COMPLETED" else 1
+
+
+def _cmd_hash(args: argparse.Namespace) -> int:
+    try:
+        info = inspect_file(args.path)
+    except AlvandError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(info["sha256"])
+    return 0
+
+
+def _cmd_version(_args: argparse.Namespace) -> int:
+    print(f"alvand-engine {__version__}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="alvand",
+        description="ALVAND Security Engine command line interface",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    scan = sub.add_parser("scan", help="scan one file and print the JSON report")
+    scan.add_argument("path", help="file to scan")
+    scan.set_defaults(func=_cmd_scan)
+
+    hsh = sub.add_parser("hash", help="print the SHA-256 of a file")
+    hsh.add_argument("path", help="file to hash")
+    hsh.set_defaults(func=_cmd_hash)
+
+    ver = sub.add_parser("version", help="print engine version")
+    ver.set_defaults(func=_cmd_version)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
