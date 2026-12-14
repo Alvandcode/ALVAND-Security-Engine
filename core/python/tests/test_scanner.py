@@ -60,8 +60,8 @@ def test_no_known_match_is_not_clean_language():
 @pytest.mark.parametrize(
     ("score", "expected"),
     [
-        (0, "SAFE_INDICATORS"),
-        (19, "SAFE_INDICATORS"),
+        (0, "NO_KNOWN_MATCH"),
+        (19, "NO_KNOWN_MATCH"),
         (20, "LOW_RISK"),
         (39, "LOW_RISK"),
         (40, "SUSPICIOUS"),
