@@ -46,7 +46,7 @@ def classification_from_score(score: int) -> str:
         return "SUSPICIOUS"
     if score >= 20:
         return "LOW_RISK"
-    return "SAFE_INDICATORS"
+    return "NO_KNOWN_MATCH"
 
 
 def new_report(
