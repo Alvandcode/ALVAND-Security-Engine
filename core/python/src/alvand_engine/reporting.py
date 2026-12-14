@@ -18,7 +18,6 @@ SCHEMA_VERSION = 1
 #: Documented, engineering-threshold classifications (not guarantees).
 CLASSIFICATIONS = (
     "NO_KNOWN_MATCH",  # unknown-but-not-clean; may still contain threats
-    "SAFE_INDICATORS",
     "LOW_RISK",
     "SUSPICIOUS",
     "HIGH_RISK",
