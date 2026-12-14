@@ -58,8 +58,8 @@ def test_weights_below_threshold_do_not_create_bonus_groups():
 
 
 def test_classify_bands():
-    assert classify(0) == "SAFE_INDICATORS"
-    assert classify(19) == "SAFE_INDICATORS"
+    assert classify(0) == "NO_KNOWN_MATCH"
+    assert classify(19) == "NO_KNOWN_MATCH"
     assert classify(20) == "LOW_RISK"
     assert classify(39) == "LOW_RISK"
     assert classify(40) == "SUSPICIOUS"
