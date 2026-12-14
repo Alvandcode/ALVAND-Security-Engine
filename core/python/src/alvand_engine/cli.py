@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from . import __version__
 from .config import Config
@@ -31,7 +32,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
 
 def _cmd_hash(args: argparse.Namespace) -> int:
     try:
-        info = inspect_file(args.path)
+        info = inspect_file(Path(args.path))
     except AlvandError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

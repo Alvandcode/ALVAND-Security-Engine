@@ -18,7 +18,6 @@ SCHEMA_VERSION = 1
 #: Documented, engineering-threshold classifications (not guarantees).
 CLASSIFICATIONS = (
     "NO_KNOWN_MATCH",  # unknown-but-not-clean; may still contain threats
-    "SAFE_INDICATORS",
     "LOW_RISK",
     "SUSPICIOUS",
     "HIGH_RISK",
@@ -47,7 +46,7 @@ def classification_from_score(score: int) -> str:
         return "SUSPICIOUS"
     if score >= 20:
         return "LOW_RISK"
-    return "SAFE_INDICATORS"
+    return "NO_KNOWN_MATCH"
 
 
 def new_report(

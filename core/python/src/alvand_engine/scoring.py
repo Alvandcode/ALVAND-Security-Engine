@@ -80,7 +80,7 @@ def classify(score: int) -> str:
         return "SUSPICIOUS"
     if score >= 20:
         return "LOW_RISK"
-    return "SAFE_INDICATORS"
+    return "NO_KNOWN_MATCH"
 
 
 def confidence_of(ordered: list[tuple[str, int]]) -> str:

@@ -23,6 +23,9 @@ jobs:
       - name: Rust tests
         run: cargo test
         working-directory: core/rust
+      - name: Build Rust core for Python integration tests
+        run: cargo build --release
+        working-directory: core/rust
       - name: Install Python package
         run: pip install -e "core/python[dev]"
       - name: Python tests
