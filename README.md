@@ -67,4 +67,4 @@ The Rust/Python interface is a documented JSON command line
 
 ## License
 
-GNU GPL-3.0 — see [LICENSE](LICENSE).
+GNU GPL-3.0-only — see [LICENSE](LICENSE).
